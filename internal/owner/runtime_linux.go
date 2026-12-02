@@ -102,6 +102,9 @@ func Offline(ctx context.Context, paths config.Paths, cfg config.Config) (*app.S
 // Serve runs the foreground owner until shutdown and releases its lock last.
 func (r *Runtime) Serve(ctx context.Context) error { return r.server.Serve(ctx) }
 
+// App returns the underlying application service owned by this runtime.
+func (r *Runtime) App() *app.Service { return r.app }
+
 func buildService(ctx context.Context, paths config.Paths, cfg config.Config, st app.SessionStore, journal app.EventJournalStore, ownerID string, authority session.Authority) (*app.Service, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
@@ -148,6 +151,8 @@ func buildService(ctx context.Context, paths config.Paths, cfg config.Config, st
 	serviceOpts = append(serviceOpts,
 		app.WithAuthority(authority),
 		app.WithGitCache(app.NewGitThrottleCache(app.DefaultGitThrottleTTL, gitClient.Probe, nil)),
+		app.WithConfig(cfg),
+		app.WithStateDir(paths.StateDir),
 	)
 	if journal != nil {
 		serviceOpts = append(serviceOpts, app.WithEventJournal(journal))

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/app"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/automation"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/config"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/ipc"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/owner"
@@ -33,6 +34,12 @@ func New(ctx context.Context, paths config.Paths, cfg config.Config) (*Daemon, e
 	if err != nil {
 		return nil, err
 	}
+	eng, err := automation.NewEngine(cfg.Automation, rt.App().NewAutomationStarter(), automation.NewCheckpointStore(paths.StateDir))
+	if err != nil {
+		_ = rt.Close()
+		return nil, err
+	}
+	rt.App().SetAutomationEngine(eng)
 	return &Daemon{runtime: rt}, nil
 }
 

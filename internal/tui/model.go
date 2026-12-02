@@ -9,6 +9,7 @@ import (
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/config"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/events"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/owner"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/profile"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/session"
 	termview "github.com/ryantr-statinops/agent-sessions-deck/internal/tui/terminal"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/workspace"
@@ -31,6 +32,10 @@ type Model struct {
 	recentWorkspaces []string
 	groupByWorkspace bool
 	workspaceGroups  []WorkspaceGroup
+	profiles         []profile.Profile
+	profileCursor    int
+	profilePreview   *profile.LaunchPlan
+	profileResult    *profile.StartResult
 
 	// Navigation & state
 	cursor        int
@@ -87,7 +92,21 @@ func NewModel(opts Options) Model {
 	if len(m.recentWorkspaces) > 0 {
 		m.launcherWorkspace = m.recentWorkspaces[0]
 	}
+	if profs, err := profile.LoadAll(opts.Config, opts.RecentWorkspaces, nil); err == nil {
+		m.profiles = profs
+	}
 	return m
+}
+
+// ProfilesForWorkspace returns the profiles targeting the given workspace path.
+func (m Model) ProfilesForWorkspace(wsPath string) []profile.Profile {
+	var out []profile.Profile
+	for _, p := range m.profiles {
+		if p.CanonicalPath == wsPath || p.Path == wsPath {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // Init triggers initial asynchronous data fetching.
@@ -252,6 +271,39 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case ResyncMsg:
+		seq := m.NextSeq()
+		return m, m.loadSessionsCmd(seq)
+
+	case profilesLoadedMsg:
+		if msg.err != nil {
+			m.setStatus(msg.err.Error(), true, 4*time.Second)
+		} else {
+			m.profiles = msg.profiles
+			if m.profileCursor >= len(m.profiles) && len(m.profiles) > 0 {
+				m.profileCursor = len(m.profiles) - 1
+			}
+		}
+		return m, nil
+
+	case profileStartResultMsg:
+		if msg.err != nil {
+			m.setStatus(msg.err.Error(), true, 5*time.Second)
+			return m, nil
+		}
+		res := msg.result
+		m.profileResult = &res
+		if res.Plan != nil {
+			m.profilePreview = res.Plan
+		}
+		if res.DryRun {
+			m.setStatus("Dry-run plan updated", false, 3*time.Second)
+			return m, nil
+		}
+		if res.PartialFailure {
+			m.setStatus("Profile started with partial failures", true, 5*time.Second)
+		} else {
+			m.setStatus("Profile "+res.ProfileName+" started", false, 3*time.Second)
+		}
 		seq := m.NextSeq()
 		return m, m.loadSessionsCmd(seq)
 

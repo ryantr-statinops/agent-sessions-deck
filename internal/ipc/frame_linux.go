@@ -45,26 +45,32 @@ const (
 
 // Supported IPC operation constants.
 const (
-	OpScan       = "scan"
-	OpList       = "list"
-	OpInspect    = "inspect"
-	OpWorkspaces = "workspaces"
-	OpCreate     = "create"
-	OpOpen       = "open"
-	OpDetach     = "detach"
-	OpRename     = "rename"
-	OpRestart    = "restart"
-	OpStop       = "stop"
-	OpKill       = "kill"
-	OpDelete     = "delete"
-	OpHistory    = "history"
-	OpEvents     = "events"
+	OpScan              = "scan"
+	OpList              = "list"
+	OpInspect           = "inspect"
+	OpWorkspaces        = "workspaces"
+	OpCreate            = "create"
+	OpOpen              = "open"
+	OpDetach            = "detach"
+	OpRename            = "rename"
+	OpRestart           = "restart"
+	OpStop              = "stop"
+	OpKill              = "kill"
+	OpDelete            = "delete"
+	OpHistory           = "history"
+	OpEvents            = "events"
+	OpProfiles          = "profiles"
+	OpProfileStart      = "profile_start"
+	OpProfileTrust      = "profile_trust"
+	OpAutomationStatus  = "automation_status"
+	OpAutomationPause   = "automation_pause"
+	OpAutomationTrigger = "automation_trigger"
 )
 
 // ValidOperation reports whether an operation is supported.
 func ValidOperation(op string) bool {
 	switch op {
-	case OpScan, OpList, OpInspect, OpWorkspaces, OpCreate, OpOpen, OpDetach, OpRename, OpRestart, OpStop, OpKill, OpDelete, OpHistory, OpEvents:
+	case OpScan, OpList, OpInspect, OpWorkspaces, OpCreate, OpOpen, OpDetach, OpRename, OpRestart, OpStop, OpKill, OpDelete, OpHistory, OpEvents, OpProfiles, OpProfileStart, OpProfileTrust, OpAutomationStatus, OpAutomationPause, OpAutomationTrigger:
 		return true
 	default:
 		return false

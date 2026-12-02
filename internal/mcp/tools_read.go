@@ -21,6 +21,8 @@ func RegisterReadTools(s *Server, client ControlPlaneClient) {
 	registerGetSession(s, client)
 	registerFindSession(s, client)
 	registerGetRecentEvents(s, client)
+	registerListProfiles(s, client)
+	registerPreviewProfile(s, client)
 }
 
 func registerListAgents(s *Server, client ControlPlaneClient) {

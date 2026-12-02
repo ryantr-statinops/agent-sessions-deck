@@ -19,6 +19,7 @@ func RegisterMutationTools(s *Server, client ControlPlaneClient) {
 	registerStopSession(s, client)
 	registerRestartSession(s, client)
 	registerInteractSession(s, client)
+	registerStartProfile(s, client)
 }
 
 func registerStartSession(s *Server, client ControlPlaneClient) {

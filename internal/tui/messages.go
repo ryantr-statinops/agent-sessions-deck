@@ -5,6 +5,7 @@ import (
 
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/app"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/events"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/profile"
 )
 
 // ScanResultMsg delivers asynchronous agent probe results.
@@ -69,4 +70,14 @@ type SessionOpenResultMsg struct {
 // ResyncMsg signals that the event stream overflowed or requested a state resynchronization.
 type ResyncMsg struct {
 	Revision events.Revision
+}
+
+type profilesLoadedMsg struct {
+	profiles []profile.Profile
+	err      error
+}
+
+type profileStartResultMsg struct {
+	result profile.StartResult
+	err    error
 }

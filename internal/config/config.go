@@ -33,6 +33,10 @@ type Config struct {
 	Retention Retention `yaml:"retention"`
 	// MCP configures the Model Context Protocol server.
 	MCP MCP `yaml:"mcp"`
+	// Profiles defines declarative workspace session topologies.
+	Profiles []Profile `yaml:"profiles"`
+	// Automation configures opt-in daemon triggers for workspace profiles.
+	Automation Automation `yaml:"automation"`
 }
 
 // General holds the dashboard-wide runtime knobs.
@@ -115,6 +119,73 @@ func (m MCP) IsReadOnly() bool {
 	return *m.ReadOnly
 }
 
+// Profile defines a declarative workspace session topology.
+type Profile struct {
+	// Version is the profile schema version (1).
+	Version int `yaml:"version"`
+	// Name is the unique profile identifier.
+	Name string `yaml:"name"`
+	// Path is the workspace directory; `~` expansion happens at resolve time.
+	Path string `yaml:"path"`
+	// Sessions defines the role topologies to launch in the workspace.
+	Sessions []ProfileSession `yaml:"sessions"`
+}
+
+// ProfileSession defines one role within a workspace profile.
+type ProfileSession struct {
+	// Role is the stable role identifier within the profile.
+	Role string `yaml:"role"`
+	// Agent is the configured agent ID to launch.
+	Agent string `yaml:"agent"`
+	// Name overrides the display session name (optional).
+	Name string `yaml:"name"`
+	// Args provides optional literal argv extras (never shell-split).
+	Args []string `yaml:"args"`
+}
+
+// Automation configures opt-in daemon triggers for workspace profiles.
+type Automation struct {
+	// Enabled globally enables opt-in automation triggers (default: false).
+	Enabled bool `yaml:"enabled"`
+	// Cooldown is the minimum duration between trigger firings for the same profile (default: "30s").
+	Cooldown string `yaml:"cooldown"`
+	// MaxConcurrent caps concurrent automated profile launches (default: 1).
+	MaxConcurrent int `yaml:"max_concurrent"`
+	// TrustedRepoProfiles lists workspace paths whose repo-local profiles are explicitly trusted.
+	TrustedRepoProfiles []string `yaml:"trusted_repo_profiles"`
+	// Rules defines explicit opt-in trigger bindings.
+	Rules []AutomationRule `yaml:"rules"`
+}
+
+// CooldownDuration parses the automation cooldown duration.
+func (a Automation) CooldownDuration() (time.Duration, error) {
+	if a.Cooldown == "" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(a.Cooldown)
+	if err != nil {
+		return 0, fmt.Errorf("automation.cooldown %q is not a valid duration (example: \"30s\"): %w", a.Cooldown, err)
+	}
+	if d <= 0 {
+		return 0, fmt.Errorf("automation.cooldown must be positive, got %q", a.Cooldown)
+	}
+	return d, nil
+}
+
+// AutomationRule binds an explicit ASD event trigger to a profile action.
+type AutomationRule struct {
+	// ID is the unique rule identifier.
+	ID string `yaml:"id"`
+	// Enabled opts this specific rule in (default: false).
+	Enabled bool `yaml:"enabled"`
+	// Trigger is the supported ASD event trigger: "workspace.opened" or "profile.requested".
+	Trigger string `yaml:"trigger"`
+	// Profile is the target profile name.
+	Profile string `yaml:"profile"`
+	// Mode is "suggest" (default) or "auto_start".
+	Mode string `yaml:"mode"`
+}
+
 // Default returns the small documented defaults used when config.yaml is
 // absent. Nothing in the default writes secrets or points at a real state
 // directory: it is inert until a store opens under it.
@@ -139,6 +210,14 @@ func Default() Config {
 			AllowedAgents:      []string{},
 			MaxOutputBytes:     65536,
 			RateLimitPerMinute: 120,
+		},
+		Profiles: []Profile{},
+		Automation: Automation{
+			Enabled:             false,
+			Cooldown:            "30s",
+			MaxConcurrent:       1,
+			TrustedRepoProfiles: []string{},
+			Rules:               []AutomationRule{},
 		},
 	}
 }
@@ -260,6 +339,77 @@ func (c Config) Validate() error {
 	for i, a := range c.MCP.AllowedAgents {
 		if strings.TrimSpace(a) == "" {
 			return fmt.Errorf("mcp.allowed_agents[%d]: agent ID cannot be empty", i)
+		}
+	}
+	seenProfiles := map[string]int{}
+	for i, p := range c.Profiles {
+		if p.Version != 0 && p.Version != 1 {
+			return fmt.Errorf("profiles[%d].version: unsupported version %d (supported: 1)", i, p.Version)
+		}
+		if strings.TrimSpace(p.Name) == "" {
+			return fmt.Errorf("profiles[%d].name: name is empty", i)
+		}
+		if first, dup := seenProfiles[p.Name]; dup {
+			return fmt.Errorf("profiles[%d].name: duplicate profile name %q (first defined at profiles[%d])", i, p.Name, first)
+		}
+		seenProfiles[p.Name] = i
+		if strings.TrimSpace(p.Path) == "" {
+			return fmt.Errorf("profiles[%d].path: path is empty", i)
+		}
+		if len(p.Sessions) == 0 {
+			return fmt.Errorf("profiles[%d].sessions: at least one session role is required", i)
+		}
+		seenRoles := map[string]int{}
+		for j, s := range p.Sessions {
+			if strings.TrimSpace(s.Role) == "" {
+				return fmt.Errorf("profiles[%d].sessions[%d].role: role is empty", i, j)
+			}
+			if first, dup := seenRoles[s.Role]; dup {
+				return fmt.Errorf("profiles[%d].sessions[%d].role: duplicate role %q (first defined at sessions[%d])", i, j, s.Role, first)
+			}
+			seenRoles[s.Role] = j
+			if err := agent.ID(s.Agent).Validate(); err != nil {
+				return fmt.Errorf("profiles[%d].sessions[%d].agent: %w", i, j, err)
+			}
+			for k, arg := range s.Args {
+				if strings.ContainsRune(arg, 0) {
+					return fmt.Errorf("profiles[%d].sessions[%d].args[%d]: argument contains a NUL byte", i, j, k)
+				}
+			}
+		}
+	}
+	if _, err := c.Automation.CooldownDuration(); err != nil {
+		return err
+	}
+	if c.Automation.MaxConcurrent < 0 {
+		return fmt.Errorf("automation.max_concurrent must be non-negative, got %d", c.Automation.MaxConcurrent)
+	}
+	for i, p := range c.Automation.TrustedRepoProfiles {
+		if strings.TrimSpace(p) == "" {
+			return fmt.Errorf("automation.trusted_repo_profiles[%d]: path cannot be empty", i)
+		}
+	}
+	seenRules := map[string]int{}
+	for i, r := range c.Automation.Rules {
+		if strings.TrimSpace(r.ID) == "" {
+			return fmt.Errorf("automation.rules[%d].id: rule ID cannot be empty", i)
+		}
+		if first, dup := seenRules[r.ID]; dup {
+			return fmt.Errorf("automation.rules[%d].id: duplicate rule ID %q (first defined at rules[%d])", i, r.ID, first)
+		}
+		seenRules[r.ID] = i
+		switch r.Trigger {
+		case "workspace.opened", "profile.requested":
+		default:
+			return fmt.Errorf("automation.rules[%d].trigger: unsupported trigger %q (allowed: workspace.opened, profile.requested)", i, r.Trigger)
+		}
+		if strings.TrimSpace(r.Profile) == "" {
+			return fmt.Errorf("automation.rules[%d].profile: profile name cannot be empty", i)
+		}
+		switch r.Mode {
+		case "", "suggest", "auto_start":
+		default:
+			return fmt.Errorf("automation.rules[%d].mode: unsupported mode %q (allowed: suggest, auto_start)", i, r.Mode)
 		}
 	}
 	return nil

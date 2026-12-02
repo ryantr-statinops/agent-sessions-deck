@@ -1,6 +1,6 @@
 # Stage 15 — V3 workspace profiles và opt-in automation
 
-Trạng thái: `PLANNED` · Milestone: M4 / V3 acceptance · Phụ thuộc: 12, 13 cho profile core; 14 cho MCP và gate V3 · Cỡ việc: L.
+Trạng thái: `DONE` ([báo cáo](reports/stage-15.md)) · Milestone: M4 / V3 acceptance · Phụ thuộc: 12, 13 cho profile core; 14 cho MCP và gate V3 · Cỡ việc: L.
 
 ## Mục tiêu
 
@@ -12,20 +12,20 @@ Khởi chạy topology agent quen thuộc của một workspace bằng profile v
 
 ## Checklist thực thi
 
-- [ ] Chốt schema profile version/name/path/sessions với stable role IDs, configured agent IDs, optional argv templates đã cho phép. Chỉ config nhỏ theo PRODUCT, không thêm DSL/scheduler lớn.
-- [ ] Profile sources mặc định user config; repo-local profile là untrusted cho đến explicit trust/import. Không auto-run profile vì vừa cd vào repo hoặc mở ASD.
-- [ ] Validate workspace, agent availability, role/name duplicates và policy trước launch; `workspace start --dry-run` cho reviewed launch plan.
-- [ ] Start topology qua application service, mỗi role một idempotency key; invoke lại hiển thị existing role/session thay vì duplicate theo default policy đã chốt.
-- [ ] Partial failure report từng role: started/existing/failed/skipped và session IDs. Không auto-kill role đã chạy thành công nếu chưa chốt rollback explicit; retry chỉ failed/missing roles.
-- [ ] Role labels là workspace workflow metadata, không giả định các agents tự trao đổi hay hiểu prompt role nếu chưa có configured behavior.
-- [ ] TUI profile preview và start actions; `workspace list` có roles/active sessions, không cần nhớ command vendor.
-- [ ] Automation engine chỉ trong daemon, explicit enable per trigger/profile. Initial trigger set nhỏ (workspace opened theo explicit ASD event, profile requested), không filesystem-scan phát hiện mọi IDE/shell activity.
-- [ ] Dedupe event ID, debounce/cooldown, concurrency cap, no self-trigger loop (session.started không quay lại workspace-opened); persisted checkpoint khi daemon restart.
-- [ ] Actions suggest trước hoặc auto-start sau explicit opt-in; destructive automation stop/restart/kill disabled mặc định và qua policy service.
-- [ ] Disable/pause/manual override hoạt động ngay; audit bounded event outcomes, tránh spam UI lặp cho trạng thái không đổi.
-- [ ] Expose profile tools qua MCP chỉ sau schema/policy 14; không cho AI sửa trust/auto-run grants ngầm.
-- [ ] End-to-end V3 regression: V1 launcher/terminal/lifecycle, V2 daemon/history/metrics, V3 read-only MCP + approved profile automation.
-- [ ] Chuẩn bị V3 docs/artifacts/release notes theo release process 10; rà lại scope từ dogfood thay vì thêm mọi ý tưởng tương lai.
+- [x] Chốt schema profile version/name/path/sessions với stable role IDs, configured agent IDs, optional argv templates đã cho phép. Chỉ config nhỏ theo PRODUCT, không thêm DSL/scheduler lớn.
+- [x] Profile sources mặc định user config; repo-local profile là untrusted cho đến explicit trust/import. Không auto-run profile vì vừa cd vào repo hoặc mở ASD.
+- [x] Validate workspace, agent availability, role/name duplicates và policy trước launch; `workspace start --dry-run` cho reviewed launch plan.
+- [x] Start topology qua application service, mỗi role một idempotency key; invoke lại hiển thị existing role/session thay vì duplicate theo default policy đã chốt.
+- [x] Partial failure report từng role: started/existing/failed/skipped và session IDs. Không auto-kill role đã chạy thành công nếu chưa chốt rollback explicit; retry chỉ failed/missing roles.
+- [x] Role labels là workspace workflow metadata, không giả định các agents tự trao đổi hay hiểu prompt role nếu chưa có configured behavior.
+- [x] TUI profile preview và start actions; `workspace list` có roles/active sessions, không cần nhớ command vendor.
+- [x] Automation engine chỉ trong daemon, explicit enable per trigger/profile. Initial trigger set nhỏ (workspace opened theo explicit ASD event, profile requested), không filesystem-scan phát hiện mọi IDE/shell activity.
+- [x] Dedupe event ID, debounce/cooldown, concurrency cap, no self-trigger loop (session.started không quay lại workspace-opened); persisted checkpoint khi daemon restart.
+- [x] Actions suggest trước hoặc auto-start sau explicit opt-in; destructive automation stop/restart/kill disabled mặc định và qua policy service.
+- [x] Disable/pause/manual override hoạt động ngay; audit bounded event outcomes, tránh spam UI lặp cho trạng thái không đổi.
+- [x] Expose profile tools qua MCP chỉ sau schema/policy 14; không cho AI sửa trust/auto-run grants ngầm.
+- [x] End-to-end V3 regression: V1 launcher/terminal/lifecycle, V2 daemon/history/metrics, V3 read-only MCP + approved profile automation.
+- [x] Chuẩn bị V3 docs/artifacts/release notes theo release process 10; rà lại scope từ dogfood thay vì thêm mọi ý tưởng tương lai.
 
 ## Acceptance và verification
 
