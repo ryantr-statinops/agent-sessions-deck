@@ -231,6 +231,32 @@ func (d *Dispatcher) execute(ctx context.Context, request Frame) Frame {
 				err = fmt.Errorf("profiles are not supported by this owner")
 			}
 		}
+	case OpAutomationStatus:
+		if ac, ok := d.client.(app.AutomationClient); ok {
+			result, err = ac.AutomationStatus(ctx)
+		} else {
+			err = fmt.Errorf("automation is not supported by this owner")
+		}
+	case OpAutomationPause:
+		var req app.AutomationPauseRequest
+		err = decodePayload(request.Payload, &req)
+		if err == nil {
+			if ac, ok := d.client.(app.AutomationClient); ok {
+				result, err = ac.AutomationPause(ctx, req)
+			} else {
+				err = fmt.Errorf("automation is not supported by this owner")
+			}
+		}
+	case OpAutomationTrigger:
+		var req app.AutomationTriggerRequest
+		err = decodePayload(request.Payload, &req)
+		if err == nil {
+			if ac, ok := d.client.(app.AutomationClient); ok {
+				result, err = ac.TriggerAutomation(ctx, req)
+			} else {
+				err = fmt.Errorf("automation is not supported by this owner")
+			}
+		}
 	case "create":
 		var req app.CreateRequest
 		err = decodePayload(request.Payload, &req)

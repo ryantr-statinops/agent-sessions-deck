@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/app"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/automation"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/events"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/session"
 )
@@ -269,8 +270,27 @@ func (c *Client) TrustProfile(ctx context.Context, req app.TrustProfileRequest) 
 	return
 }
 
+// AutomationStatus queries the daemon automation engine status.
+func (c *Client) AutomationStatus(ctx context.Context) (out automation.StatusReport, err error) {
+	err = c.call(ctx, OpAutomationStatus, struct{}{}, &out)
+	return
+}
+
+// AutomationPause pauses or resumes daemon automation triggers.
+func (c *Client) AutomationPause(ctx context.Context, req app.AutomationPauseRequest) (out automation.StatusReport, err error) {
+	err = c.call(ctx, OpAutomationPause, req, &out)
+	return
+}
+
+// TriggerAutomation dispatches an explicit trigger event to the daemon automation engine.
+func (c *Client) TriggerAutomation(ctx context.Context, req app.AutomationTriggerRequest) (out app.AutomationTriggerResult, err error) {
+	err = c.call(ctx, OpAutomationTrigger, req, &out)
+	return
+}
+
 var _ app.Client = (*Client)(nil)
 var _ app.ProfileClient = (*Client)(nil)
+var _ app.AutomationClient = (*Client)(nil)
 var _ app.TerminalSubscription = (*remoteSubscription)(nil)
 
 type remoteSubscription struct {

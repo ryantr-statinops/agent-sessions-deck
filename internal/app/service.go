@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/agent"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/automation"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/config"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/events"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/session"
@@ -169,6 +170,7 @@ type Service struct {
 	gitCache     *GitThrottleCache
 	cfg          config.Config
 	stateDir     string
+	automation   *automation.Engine
 
 	// mutMu serializes every mutating use case. It is held across the reducer
 	// applies, the port calls, the store commit and the event publish, so a
