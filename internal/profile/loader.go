@@ -247,14 +247,15 @@ func parseRepoProfiles(data []byte) ([]config.Profile, error) {
 	} else if !errors.Is(err, io.EOF) {
 		return nil, err
 	}
-	// Validate via config.Config validation rules.
+	// Validate via config.Config validation rules without mutating doc.Profiles[i].Path.
 	tmpCfg := config.Default()
-	for i := range doc.Profiles {
-		if doc.Profiles[i].Path == "" {
-			doc.Profiles[i].Path = "."
+	tmpCfg.Profiles = make([]config.Profile, len(doc.Profiles))
+	copy(tmpCfg.Profiles, doc.Profiles)
+	for i := range tmpCfg.Profiles {
+		if tmpCfg.Profiles[i].Path == "" {
+			tmpCfg.Profiles[i].Path = "."
 		}
 	}
-	tmpCfg.Profiles = doc.Profiles
 	if err := tmpCfg.Validate(); err != nil {
 		return nil, err
 	}
