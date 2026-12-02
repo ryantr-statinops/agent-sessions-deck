@@ -10,9 +10,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/agent"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/app"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/config"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/ipc"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/profile"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/session"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/workspace"
 )
@@ -155,5 +157,96 @@ func TestWorkspacesAlias(t *testing.T) {
 	}
 	if len(doc.Workspaces) != 1 {
 		t.Fatalf("expected 1 workspace via alias, got %d", len(doc.Workspaces))
+	}
+}
+
+type cliProfileClient struct {
+	cliWorkspacesClient
+}
+
+func (cliProfileClient) Profiles(_ context.Context, _ app.ProfilesRequest) (app.ProfilesResult, error) {
+	return app.ProfilesResult{
+		Profiles: []profile.Profile{
+			{
+				Version:       1,
+				Name:          "triad",
+				CanonicalPath: "/home/tester/project",
+				Source:        profile.SourceUserConfig,
+				Trusted:       true,
+				Sessions: []profile.RoleSpec{
+					{Role: "planner", Agent: agent.ID("claude")},
+					{Role: "coder", Agent: agent.ID("opencode")},
+				},
+			},
+		},
+	}, nil
+}
+
+func (cliProfileClient) StartProfile(_ context.Context, req app.StartProfileRequest) (app.StartProfileResult, error) {
+	status := profile.OutcomeStarted
+	if req.DryRun {
+		status = profile.OutcomeSkipped
+	}
+	return app.StartProfileResult{
+		Result: profile.StartResult{
+			ProfileName:   req.Name,
+			WorkspacePath: "/home/tester/project",
+			DryRun:        req.DryRun,
+			Roles: []profile.RoleOutcome{
+				{Role: "planner", Agent: agent.ID("claude"), Status: status},
+				{Role: "coder", Agent: agent.ID("opencode"), Status: status},
+			},
+		},
+	}, nil
+}
+
+func (cliProfileClient) TrustProfile(_ context.Context, req app.TrustProfileRequest) (app.TrustProfileResult, error) {
+	return app.TrustProfileResult{CanonicalPath: req.WorkspacePath}, nil
+}
+
+func TestWorkspaceProfileSubcommands(t *testing.T) {
+	paths := config.Paths{StateDir: t.TempDir()}
+	claim, err := ipc.BootstrapPaths(paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server, err := ipc.NewServer(claim, cliProfileClient{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() { _ = server.Serve(ctx) }()
+
+	run := func(args ...string) string {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		root := NewRoot(Options{
+			Paths:  paths,
+			Config: config.Default(),
+			Stdin:  bytes.NewReader(nil),
+			Stdout: &stdout,
+			Stderr: &stderr,
+		})
+		root.SetArgs(args)
+		if err := root.Execute(); err != nil {
+			t.Fatalf("%v failed: %v", args, err)
+		}
+		return stdout.String()
+	}
+
+	out := run("workspace", "profiles")
+	if !strings.Contains(out, "triad\tuser_config\ttrue\t2\t/home/tester/project") {
+		t.Fatalf("unexpected profiles output:\n%s", out)
+	}
+
+	dryOut := run("workspace", "start", "triad", "--dry-run")
+	if !strings.Contains(dryOut, "[DRY-RUN] profile=triad") || !strings.Contains(dryOut, "planner\tclaude\tskipped") {
+		t.Fatalf("unexpected dry-run output:\n%s", dryOut)
+	}
+
+	trustOut := run("workspace", "trust", "/home/tester/project")
+	if !strings.Contains(trustOut, "Trusted repo-local profiles for /home/tester/project") {
+		t.Fatalf("unexpected trust output:\n%s", trustOut)
 	}
 }
