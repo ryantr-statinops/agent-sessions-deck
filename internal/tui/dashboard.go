@@ -125,6 +125,21 @@ func (m Model) renderDashboard() string {
 			wsHeader := fmt.Sprintf("📁 %s%s (%d active, %d total)",
 				group.Summary.Workspace.Path(), gitPart, group.Summary.ActiveCount, group.Summary.TotalCount)
 			b.WriteString(theme.DetailTitle.Render(wsHeader) + "\n")
+			if profs := m.ProfilesForWorkspace(group.Summary.Workspace.Path()); len(profs) > 0 {
+				var parts []string
+				for _, p := range profs {
+					var roles []string
+					for _, r := range p.Sessions {
+						roles = append(roles, r.Role)
+					}
+					trustTag := ""
+					if !p.Trusted {
+						trustTag = " [untrusted]"
+					}
+					parts = append(parts, fmt.Sprintf("%s (%s)%s", p.Name, strings.Join(roles, ", "), trustTag))
+				}
+				b.WriteString("  " + theme.KeyDesc.Render("Profiles: "+strings.Join(parts, " | ")) + "\n")
+			}
 
 			for _, s := range group.Sessions {
 				sym, _ := StatusIndicator(s.Lifecycle, theme.NoColor)

@@ -9,6 +9,7 @@ import (
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/config"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/events"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/owner"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/profile"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/session"
 	termview "github.com/ryantr-statinops/agent-sessions-deck/internal/tui/terminal"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/workspace"
@@ -31,6 +32,10 @@ type Model struct {
 	recentWorkspaces []string
 	groupByWorkspace bool
 	workspaceGroups  []WorkspaceGroup
+	profiles         []profile.Profile
+	profileCursor    int
+	profilePreview   *profile.LaunchPlan
+	profileResult    *profile.StartResult
 
 	// Navigation & state
 	cursor        int
@@ -87,7 +92,21 @@ func NewModel(opts Options) Model {
 	if len(m.recentWorkspaces) > 0 {
 		m.launcherWorkspace = m.recentWorkspaces[0]
 	}
+	if profs, err := profile.LoadAll(opts.Config, opts.RecentWorkspaces, nil); err == nil {
+		m.profiles = profs
+	}
 	return m
+}
+
+// ProfilesForWorkspace returns the profiles targeting the given workspace path.
+func (m Model) ProfilesForWorkspace(wsPath string) []profile.Profile {
+	var out []profile.Profile
+	for _, p := range m.profiles {
+		if p.CanonicalPath == wsPath || p.Path == wsPath {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // Init triggers initial asynchronous data fetching.
