@@ -176,7 +176,6 @@ func (e *Engine) HandleEvent(ctx context.Context, ev TriggerEvent) []Outcome {
 		}
 
 		e.activeLaunches++
-		e.cp.LastFiredByRule[rule.ID] = ev.At
 		toRun = append(toRun, pendingRun{rule: rule, mode: mode})
 	}
 
@@ -202,6 +201,12 @@ func (e *Engine) HandleEvent(ctx context.Context, ev TriggerEvent) []Outcome {
 
 		e.mu.Lock()
 		e.activeLaunches--
+		if out.Status == OutcomeStarted {
+			e.cp.LastFiredByRule[item.rule.ID] = ev.At
+			if e.store != nil {
+				_ = e.store.Save(e.cp)
+			}
+		}
 		e.recordOutcomeLocked(out)
 		e.mu.Unlock()
 		outcomes = append(outcomes, out)
