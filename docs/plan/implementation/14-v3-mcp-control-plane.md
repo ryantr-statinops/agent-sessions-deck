@@ -1,6 +1,6 @@
 # Stage 14 — V3 MCP control plane
 
-Trạng thái: `DONE` · Milestone: M4 · Phụ thuộc: 11, 12, 13 · Cỡ việc: L.
+Trạng thái: `DONE` ([báo cáo](reports/stage-14.md)) · Milestone: M4 · Phụ thuộc: 11, 12, 13 · Cỡ việc: L.
 
 ## Mục tiêu
 
