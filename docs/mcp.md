@@ -64,6 +64,8 @@ ASD implements defense-in-depth to prevent AI assistants from turning ASD into a
 | `get_session` | Get full metadata snapshot for a specific session | `session_id` (required) |
 | `find_session` | Query sessions matching agent ID or lifecycle status | `agent`, `status` |
 | `get_recent_events` | Query recent event journal with bounded pagination | `session_id`, `type`, `limit`, `after_revision` |
+| `list_profiles` | List configured and explicit repo-local workspace profiles | `workspace` (optional) |
+| `preview_profile` | Dry-run preflight validation for a workspace profile | `name` (required), `workspace` |
 
 ### 3.2 Controlled Mutation Tools
 
@@ -73,6 +75,7 @@ ASD implements defense-in-depth to prevent AI assistants from turning ASD into a
 | `stop_session` | Gracefully stop an active session with optional timeout | `session_id`, `grace`, `request_id` |
 | `restart_session` | Restart an existing session with generation guard | `session_id`, `force`, `target_generation`, `request_id` |
 | `interact_session` | Read screen snapshot or write input with lease arbitration | `session_id`, `action` (`read_screen`/`write_input`), `input_text`, `expected_generation` |
+| `start_profile` | Launch a trusted workspace profile within allowlists | `name` (required), `workspace`, `request_id` |
 
 ---
 
