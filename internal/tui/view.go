@@ -19,6 +19,8 @@ func (m Model) View() string {
 		return m.renderConfirm()
 	case ViewHelp:
 		return m.renderHelp()
+	case ViewProfiles:
+		return m.renderProfiles()
 	case ViewDashboard:
 		fallthrough
 	default:

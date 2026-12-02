@@ -25,6 +25,8 @@ func (m Model) handleKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleHelpKey(msg)
 	case ViewLauncher:
 		return m.handleLauncherKey(msg)
+	case ViewProfiles:
+		return m.handleProfilesKey(msg)
 	case ViewDashboard:
 		return m.handleDashboardKey(msg)
 	}
@@ -343,6 +345,11 @@ func (m Model) handleDashboardKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "n":
 		m.mode = ViewLauncher
 		return m, nil
+	case "P":
+		m.mode = ViewProfiles
+		m.profilePreview = nil
+		m.profileResult = nil
+		return m, m.loadProfilesCmd()
 	case "up", "k":
 		if m.cursor > 0 {
 			m.cursor--

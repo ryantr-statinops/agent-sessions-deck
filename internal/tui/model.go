@@ -274,6 +274,39 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		seq := m.NextSeq()
 		return m, m.loadSessionsCmd(seq)
 
+	case profilesLoadedMsg:
+		if msg.err != nil {
+			m.setStatus(msg.err.Error(), true, 4*time.Second)
+		} else {
+			m.profiles = msg.profiles
+			if m.profileCursor >= len(m.profiles) && len(m.profiles) > 0 {
+				m.profileCursor = len(m.profiles) - 1
+			}
+		}
+		return m, nil
+
+	case profileStartResultMsg:
+		if msg.err != nil {
+			m.setStatus(msg.err.Error(), true, 5*time.Second)
+			return m, nil
+		}
+		res := msg.result
+		m.profileResult = &res
+		if res.Plan != nil {
+			m.profilePreview = res.Plan
+		}
+		if res.DryRun {
+			m.setStatus("Dry-run plan updated", false, 3*time.Second)
+			return m, nil
+		}
+		if res.PartialFailure {
+			m.setStatus("Profile started with partial failures", true, 5*time.Second)
+		} else {
+			m.setStatus("Profile "+res.ProfileName+" started", false, 3*time.Second)
+		}
+		seq := m.NextSeq()
+		return m, m.loadSessionsCmd(seq)
+
 	case events.Notification:
 		seq := m.NextSeq()
 		return m, m.loadSessionsCmd(seq)

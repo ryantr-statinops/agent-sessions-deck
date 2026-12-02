@@ -28,6 +28,8 @@ const (
 	ViewHelp
 	// ViewTerminal is the interactive virtual terminal view.
 	ViewTerminal
+	// ViewProfiles is the workspace profile preview and launch overlay.
+	ViewProfiles
 )
 
 // String returns a human-readable name for the ViewMode.
@@ -43,6 +45,8 @@ func (m ViewMode) String() string {
 		return "Help"
 	case ViewTerminal:
 		return "Terminal"
+	case ViewProfiles:
+		return "Profiles"
 	default:
 		return "Unknown"
 	}
