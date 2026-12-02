@@ -251,7 +251,26 @@ func (c *Client) Events(ctx context.Context, req app.EventsRequest) (out app.Eve
 	return
 }
 
+// Profiles returns resolved configured and explicit repo-local workspace profiles.
+func (c *Client) Profiles(ctx context.Context, req app.ProfilesRequest) (out app.ProfilesResult, err error) {
+	err = c.call(ctx, OpProfiles, req, &out)
+	return
+}
+
+// StartProfile runs preflight validation (and launches roles unless DryRun is true).
+func (c *Client) StartProfile(ctx context.Context, req app.StartProfileRequest) (out app.StartProfileResult, err error) {
+	err = c.call(ctx, OpProfileStart, req, &out)
+	return
+}
+
+// TrustProfile explicitly trusts a workspace path for repo-local profiles.
+func (c *Client) TrustProfile(ctx context.Context, req app.TrustProfileRequest) (out app.TrustProfileResult, err error) {
+	err = c.call(ctx, OpProfileTrust, req, &out)
+	return
+}
+
 var _ app.Client = (*Client)(nil)
+var _ app.ProfileClient = (*Client)(nil)
 var _ app.TerminalSubscription = (*remoteSubscription)(nil)
 
 type remoteSubscription struct {

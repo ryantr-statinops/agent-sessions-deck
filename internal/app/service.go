@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/agent"
+	"github.com/ryantr-statinops/agent-sessions-deck/internal/config"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/events"
 	"github.com/ryantr-statinops/agent-sessions-deck/internal/session"
 )
@@ -115,6 +116,16 @@ func WithEventJournal(journal EventJournalStore) Option {
 	return func(s *Service) { s.journal = journal }
 }
 
+// WithConfig attaches the loaded configuration to the application service.
+func WithConfig(cfg config.Config) Option {
+	return func(s *Service) { s.cfg = cfg }
+}
+
+// WithStateDir attaches the ASD state directory for profile trust persistence.
+func WithStateDir(dir string) Option {
+	return func(s *Service) { s.stateDir = dir }
+}
+
 // Service is the application layer: one owner of sessions, workspaces, children
 // and interactive leases.
 //
@@ -156,6 +167,8 @@ type Service struct {
 
 	metricsCache *MetricsCache
 	gitCache     *GitThrottleCache
+	cfg          config.Config
+	stateDir     string
 
 	// mutMu serializes every mutating use case. It is held across the reducer
 	// applies, the port calls, the store commit and the event publish, so a

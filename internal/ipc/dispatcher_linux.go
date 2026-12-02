@@ -201,6 +201,36 @@ func (d *Dispatcher) execute(ctx context.Context, request Frame) Frame {
 		if err == nil {
 			result, err = d.client.Workspaces(ctx, req)
 		}
+	case OpProfiles:
+		var req app.ProfilesRequest
+		err = decodePayload(request.Payload, &req)
+		if err == nil {
+			if pc, ok := d.client.(app.ProfileClient); ok {
+				result, err = pc.Profiles(ctx, req)
+			} else {
+				err = fmt.Errorf("profiles are not supported by this owner")
+			}
+		}
+	case OpProfileStart:
+		var req app.StartProfileRequest
+		err = decodePayload(request.Payload, &req)
+		if err == nil {
+			if pc, ok := d.client.(app.ProfileClient); ok {
+				result, err = pc.StartProfile(ctx, req)
+			} else {
+				err = fmt.Errorf("profiles are not supported by this owner")
+			}
+		}
+	case OpProfileTrust:
+		var req app.TrustProfileRequest
+		err = decodePayload(request.Payload, &req)
+		if err == nil {
+			if pc, ok := d.client.(app.ProfileClient); ok {
+				result, err = pc.TrustProfile(ctx, req)
+			} else {
+				err = fmt.Errorf("profiles are not supported by this owner")
+			}
+		}
 	case "create":
 		var req app.CreateRequest
 		err = decodePayload(request.Payload, &req)

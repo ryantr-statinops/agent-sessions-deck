@@ -148,6 +148,8 @@ func buildService(ctx context.Context, paths config.Paths, cfg config.Config, st
 	serviceOpts = append(serviceOpts,
 		app.WithAuthority(authority),
 		app.WithGitCache(app.NewGitThrottleCache(app.DefaultGitThrottleTTL, gitClient.Probe, nil)),
+		app.WithConfig(cfg),
+		app.WithStateDir(paths.StateDir),
 	)
 	if journal != nil {
 		serviceOpts = append(serviceOpts, app.WithEventJournal(journal))
