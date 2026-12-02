@@ -311,3 +311,108 @@ func TestMCPValidationRejections(t *testing.T) {
 		})
 	}
 }
+
+func TestProfilesAndAutomationDefaultsAndParse(t *testing.T) {
+	def := Default()
+	if def.Automation.Enabled {
+		t.Fatalf("automation must be disabled by default")
+	}
+	if def.Automation.Cooldown != "30s" || def.Automation.MaxConcurrent != 1 {
+		t.Fatalf("automation defaults = %+v", def.Automation)
+	}
+	if len(def.Profiles) != 0 || len(def.Automation.TrustedRepoProfiles) != 0 || len(def.Automation.Rules) != 0 {
+		t.Fatalf("profiles/automation slices should be empty by default")
+	}
+
+	cfg, err := Parse([]byte(`
+profiles:
+  - version: 1
+    name: backend-dev
+    path: ~/work/api
+    sessions:
+      - role: planner
+        agent: claude
+        name: API Planner
+      - role: coder
+        agent: opencode
+        args: ["--model", "default"]
+automation:
+  enabled: true
+  cooldown: 45s
+  max_concurrent: 2
+  trusted_repo_profiles:
+    - /home/user/work/api
+  rules:
+    - id: on-open-api
+      enabled: true
+      trigger: workspace.opened
+      profile: backend-dev
+      mode: suggest
+`))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if len(cfg.Profiles) != 1 || cfg.Profiles[0].Name != "backend-dev" || len(cfg.Profiles[0].Sessions) != 2 {
+		t.Fatalf("profiles = %+v", cfg.Profiles)
+	}
+	if !cfg.Automation.Enabled || cfg.Automation.MaxConcurrent != 2 || len(cfg.Automation.Rules) != 1 {
+		t.Fatalf("automation = %+v", cfg.Automation)
+	}
+	d, err := cfg.Automation.CooldownDuration()
+	if err != nil || d != 45*time.Second {
+		t.Fatalf("CooldownDuration = %v, %v", d, err)
+	}
+}
+
+func TestProfilesAndAutomationValidationRejections(t *testing.T) {
+	cases := []struct {
+		name string
+		yaml string
+		err  string
+	}{
+		{
+			name: "unsupported profile version",
+			yaml: "profiles:\n  - version: 2\n    name: p1\n    path: /tmp/w\n    sessions:\n      - role: r1\n        agent: claude\n",
+			err:  "profiles[0].version",
+		},
+		{
+			name: "duplicate profile name",
+			yaml: "profiles:\n  - name: p1\n    path: /tmp/w1\n    sessions:\n      - role: r1\n        agent: claude\n  - name: p1\n    path: /tmp/w2\n    sessions:\n      - role: r1\n        agent: codex\n",
+			err:  "duplicate profile name",
+		},
+		{
+			name: "empty sessions",
+			yaml: "profiles:\n  - name: p1\n    path: /tmp/w1\n    sessions: []\n",
+			err:  "profiles[0].sessions",
+		},
+		{
+			name: "duplicate role",
+			yaml: "profiles:\n  - name: p1\n    path: /tmp/w1\n    sessions:\n      - role: r1\n        agent: claude\n      - role: r1\n        agent: codex\n",
+			err:  "duplicate role",
+		},
+		{
+			name: "invalid automation cooldown",
+			yaml: "automation:\n  cooldown: 0s\n",
+			err:  "automation.cooldown",
+		},
+		{
+			name: "unsupported trigger",
+			yaml: "automation:\n  rules:\n    - id: r1\n      trigger: filesystem.scan\n      profile: p1\n",
+			err:  "unsupported trigger",
+		},
+		{
+			name: "unsupported mode",
+			yaml: "automation:\n  rules:\n    - id: r1\n      trigger: workspace.opened\n      profile: p1\n      mode: kill_all\n",
+			err:  "unsupported mode",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Parse([]byte(tc.yaml))
+			if err == nil || !strings.Contains(err.Error(), tc.err) {
+				t.Fatalf("expected error containing %q, got %v", tc.err, err)
+			}
+		})
+	}
+}
