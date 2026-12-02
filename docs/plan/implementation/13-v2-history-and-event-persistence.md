@@ -1,6 +1,6 @@
 # Stage 13 — V2 history và event persistence
 
-Trạng thái: `PLANNED` · Milestone: M3 / V2 acceptance · Phụ thuộc: 11 để triển khai; 12 để hoàn tất gate V2 · Cỡ việc: M.
+Trạng thái: `DONE` ([báo cáo](reports/stage-13.md)) · Milestone: M3 / V2 acceptance · Phụ thuộc: 11 để triển khai; 12 để hoàn tất gate V2 · Cỡ việc: M.
 
 ## Mục tiêu
 
@@ -12,17 +12,17 @@ History store/event persistence tại `internal/store/`, history application que
 
 ## Checklist thực thi
 
-- [ ] Đo nhu cầu history/events và chọn versioned JSON/event journal hoặc SQLite; ADR nêu atomicity, indexing, migration, dependency/CGO/cross-build tradeoff. Không bắt buộc SQLite chỉ vì V2.
-- [ ] Logical session history chứa attempts riêng: start/end/duration/exit reason/command provenance/workspace/agent; restart không overwrite attempt cũ.
-- [ ] Persist event ordering/revision transactionally với lifecycle mutations; bootstrap/crash không nhân đôi session.started hoặc xóa event đã commit.
-- [ ] Event payload metadata-only, typed schema/version; không persist raw PTY output, prompt, env hoặc credentials tự động.
-- [ ] `asd history` filters agent/workspace/time/status, sort và pagination stable; TUI inspect past session không giả vờ còn PTY.
-- [ ] Recent events API bounded cursor/limit; subscriber gap/resync và reconnect semantics giữ nhất quán với persisted revisions.
-- [ ] Retention configurable cho attempts/events, sensible documented default, explicit prune behavior; không prune active session hoặc references mà profile/runtime còn dùng.
-- [ ] Backup/export phù hợp store, integrity checks và recovery instructions; migration V1 JSON → store mới transactionally giữ ID và restore được nếu fail.
-- [ ] Corrupt/unsupported schema fail an toàn; disk-full không báo lifecycle success nếu durable contract chưa đạt.
-- [ ] Query benchmark với dataset history lớn (đề xuất 100.000 events) và capped result sizes; UI không load toàn dataset vào memory.
-- [ ] Hoàn thành V2 acceptance: daemon survive-client-close, workspace view, metrics, history, migrations và service stop/crash policy.
+- [x] Đo nhu cầu history/events và chọn versioned JSON/event journal hoặc SQLite; ADR nêu atomicity, indexing, migration, dependency/CGO/cross-build tradeoff. Không bắt buộc SQLite chỉ vì V2.
+- [x] Logical session history chứa attempts riêng: start/end/duration/exit reason/command provenance/workspace/agent; restart không overwrite attempt cũ.
+- [x] Persist event ordering/revision transactionally với lifecycle mutations; bootstrap/crash không nhân đôi session.started hoặc xóa event đã commit.
+- [x] Event payload metadata-only, typed schema/version; không persist raw PTY output, prompt, env hoặc credentials tự động.
+- [x] `asd history` filters agent/workspace/time/status, sort và pagination stable; TUI inspect past session không giả vờ còn PTY.
+- [x] Recent events API bounded cursor/limit; subscriber gap/resync và reconnect semantics giữ nhất quán với persisted revisions.
+- [x] Retention configurable cho attempts/events, sensible documented default, explicit prune behavior; không prune active session hoặc references mà profile/runtime còn dùng.
+- [x] Backup/export phù hợp store, integrity checks và recovery instructions; migration V1 JSON → store mới transactionally giữ ID và restore được nếu fail.
+- [x] Corrupt/unsupported schema fail an toàn; disk-full không báo lifecycle success nếu durable contract chưa đạt.
+- [x] Query benchmark với dataset history lớn (đề xuất 100.000 events) và capped result sizes; UI không load toàn dataset vào memory.
+- [x] Hoàn thành V2 acceptance: daemon survive-client-close, workspace view, metrics, history, migrations và service stop/crash policy.
 
 ## Acceptance và verification
 
