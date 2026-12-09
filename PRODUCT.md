@@ -2,7 +2,7 @@
 
 > A CLI app with a TUI for launching and interacting with coding-agent sessions.
 
-**Status:** Draft  
+**Status:** Active — V1 (Stage 10), V2 (Stage 13), and V3 (Stage 15) shipped and acceptance-verified; post-V3 roadmap in definition  
 **Product:** Agent Session Deck  
 **Command:** `asd`  
 **Primary language:** Go  
