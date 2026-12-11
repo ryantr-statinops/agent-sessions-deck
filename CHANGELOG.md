@@ -5,6 +5,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [3.0.0] - 2026-12-02
+
+### Added
+- **V3 MCP Control Plane (Stage 14)**:
+  - `asd mcp serve` exposing ASD over MCP stdio transport (JSON-RPC 2.0, protocol `2024-11-05`) with no network listener; the MCP server acts strictly as an `agentd` IPC client.
+  - 8 read-only tools with bounded pagination: `list_agents`, `list_workspaces`, `get_workspace`, `get_process`, `list_sessions`, `get_session`, `find_session`, `get_recent_events`.
+  - 4 controlled mutation tools: `start_session`, `stop_session`, `restart_session` (attempt generation guards), and `interact_session` (bounded screen read/input write with shared human/AI lease arbitration).
+  - Security policy engine: read-only by default, explicit mutation allowlists, canonical workspace allowlist with symlink/traversal protection, rejection of raw executable/argv/env injection.
+  - Mutation `request_id` idempotency, metadata-only audit logging on `stderr` (`stdout` reserved for JSON-RPC frames); cancellation ends only the request, never child sessions.
+- **Workspace Profiles (Stage 15)**:
+  - Versioned profile schema (`asd workspace profiles`, `asd workspace start <name> [--dry-run]`), trust boundary for repo-local `.asd/profiles.yaml` (`asd workspace trust`), and user-config profiles trusted by default.
+  - Idempotent per-role topology launcher: reports `started`/`existing`/`failed`/`skipped` per role, preserves succeeded roles on partial failure, supports selective retry.
+  - TUI workspace profile roles with preview (`d`) and start actions and partial-failure summary.
+- **Opt-in Automation (Stage 15)**:
+  - Daemon-only automation engine (`asd automation status|pause|resume|trigger`) with event-ID dedupe, per-rule cooldowns, concurrency caps, self-trigger loop guard, and atomic restart checkpoint.
+  - Scoped MCP profile tools: read-only `list_profiles`/`preview_profile` and policy-gated, idempotent `start_profile` that cannot grant trust to untrusted repo-local profiles.
+
+### Boundaries and Limitations (V3)
+- **Linux-first**: supported on Linux amd64/arm64; no remote multi-host orchestration and no Windows/macOS daemon.
+- **Explicit trigger set**: automation reacts only to explicit ASD events (`workspace.opened`, `profile.requested`); it does not scan the filesystem.
+- **Role metadata**: a profile `role` is workspace coordination metadata; ASD does not create agent-to-agent communication beyond configured provider behavior.
+
+## [2.0.0] - 2026-11-26
+
+### Added
+- **V2 Daemon & Client Migration (Stage 11)**:
+  - Background supervisor `agentd` owns sessions, PTYs, and the store; sessions survive TUI/client disconnect while the daemon lives.
+  - Daemon lifecycle commands (`run`, `start`, `stop`, `status`) with mutual-exclusion bootstrap, single-writer protection against the V1 foreground owner, and active-session stop protection without `--force`.
+- **Workspaces & Observability (Stage 12)**:
+  - `asd workspace list` grouping sessions by canonical workspace with Git branch/dirty metadata and probe throttling cache.
+  - Process-tree metrics (CPU ticks, RSS bytes, descendant count) with PID-reuse defense, shown in `asd inspect` and the TUI inspector; workspace-grouped dashboard view (`w` toggle).
+- **History & Event Persistence (Stage 13)**:
+  - `asd history` / `asd events` commands with filtering, attempt inspection, and retention pruning (`asd history prune`) that never deletes active records.
+  - Append-only `events.jsonl` journal with monotonic revisions and cursor queries; per-attempt execution history preserved across restarts.
+  - Zero-secrets persistence guarantee: metadata only, no raw PTY output, prompts, or credentials stored.
+
+### Boundaries and Limitations (V2)
+- **Daemon liveness**: PTY sessions survive client close only while `agentd` remains running; a daemon crash can still lose live PTYs (metadata and liveness are reconciled on restart).
+- **Linux/process-tree scope**: metrics cover the managed process tree under `/proc`; processes that escape the process group are not claimed as fully managed.
+
 ## [1.0.0] - 2026-11-22
 
 ### Added

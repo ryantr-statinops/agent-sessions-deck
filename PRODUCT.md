@@ -2,7 +2,7 @@
 
 > A CLI app with a TUI for launching and interacting with coding-agent sessions.
 
-**Status:** Draft  
+**Status:** Active — V1 (Stage 10), V2 (Stage 13), and V3 (Stage 15) shipped and acceptance-verified; post-V3 roadmap in definition  
 **Product:** Agent Session Deck  
 **Command:** `asd`  
 **Primary language:** Go  
@@ -1817,6 +1817,8 @@ The important architectural boundary is:
 > **ASD manages the environment around coding agents; the agents remain responsible for coding.**
 
 This keeps the product small enough to be useful while leaving room for a powerful developer infrastructure layer.
+
+The V1–V3 milestones described above have since shipped and been acceptance-verified (Stages 00–15). The sequenced next steps — real-provider compatibility re-verification, security/hardening review, distribution maturity, a cross-platform feasibility spike, and the dogfood UX backlog — are defined in the [post-V3 roadmap (Stage 16+)](docs/plan/implementation/post-v3-roadmap.md); no stage there is committed until its evidence gate is met.
 
 ---
 

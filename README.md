@@ -12,20 +12,20 @@ ASD chạy các công cụ coding agent thực tế, như Claude Code, Codex CLI
 
 ## Trạng thái hiện tại
 
-Dự án đã hoàn tất các Stage từ 00 đến 13 (toàn bộ các mốc **M0, M1, và M2 / V1 Release** đã hoàn thành 100%, Milestone **M3 — V2 Control Plane** đã hoàn thành 3/4 stage gồm Stage 11, Stage 12 và Stage 13). Stage 14 (Multi-client interactive collaboration) là bước kế tiếp thuộc Milestone M3.
+Dự án đã hoàn tất toàn bộ 16 stage (Stage 00–15) trong roadmap hiện tại và cả 5 mốc **M0, M1, M2 (V1 Release), M3 (V2 Control Plane), M4 (V3 Programmable Platform)** đều đã nghiệm thu đầy đủ. Hướng phát triển tiếp theo (Stage 16+) được định nghĩa trong roadmap hậu V3.
 
 | Hạng mục | Trạng thái |
 |---|---|
 | Đặc tả sản phẩm | Đã hoàn thiện trong [PRODUCT.md](PRODUCT.md) |
-| Kế hoạch triển khai | Đã có 16 stage trong [docs/plan/implementation/](docs/plan/implementation/README.md) |
-| Stage thực thi đã hoàn thành | 14/16; Stage 00–13 `DONE`, Stage 14–15 `PLANNED` |
-| Mốc đã hoàn tất | **M0, M1, M2 (V1 Release)** đã nghiệm thu đầy đủ; **M3 (V2 Control Plane)** đạt 75% |
+| Kế hoạch triển khai | Đã có 16 stage trong [docs/plan/implementation/](docs/plan/implementation/README.md); roadmap hậu V3 (Stage 16+) tại [post-v3-roadmap.md](docs/plan/implementation/post-v3-roadmap.md) |
+| Stage thực thi đã hoàn thành | 16/16; Stage 00–15 đều `DONE` |
+| Mốc đã hoàn tất | **M0, M1, M2 (V1 Release), M3 (V2 Control Plane), M4 (V3 Programmable Platform)** đã nghiệm thu đầy đủ |
 | Binary cung cấp | `asd` (CLI & TUI client) và `agentd` (background supervisor & PTY daemon) |
-| Stage tiếp theo | [Stage 14 — V2 multi-client interactive collaboration](docs/plan/implementation/14-v2-multi-client-interactive-collaboration.md) (`PLANNED`) |
-| Mã nguồn, Go module, build và tests | Toàn bộ V1 runtime, V2 daemon, workspace grouping, process tree metrics, event journal đạt 100% test pass |
+| Stage tiếp theo | [Roadmap hậu V3 — Stage 16+](docs/plan/implementation/post-v3-roadmap.md) (`PLANNED`) |
+| Mã nguồn, Go module, build và tests | Toàn bộ V1 runtime, V2 daemon, workspace grouping, process tree metrics, event journal, MCP control plane, workspace profiles và automation đạt 100% test pass |
 | Bản phát hành và tài liệu cài đặt | Đầy đủ bản đóng gói phát hành Linux amd64/arm64 và hướng dẫn tại [docs/installation.md](docs/installation.md) |
 
-Repo đã có đầy đủ mã nguồn Go, toàn bộ CLI (`scan`, `list`, `inspect`, `new`, `open`, `rename`, `restart`, `stop`, `kill`, `workspace list`, `history`, `events`), daemon supervisor `agentd` (`run`, `start`, `stop`, `status`), TUI đa năng (Dashboard, Inspector, Launcher, Virtual Terminal đa phiên), bộ kiểm thử phục hồi lỗi và ma trận nghiệm thu V1/V2. License MIT.
+Repo đã có đầy đủ mã nguồn Go, toàn bộ CLI (`scan`, `list`, `inspect`, `new`, `open`, `rename`, `restart`, `stop`, `kill`, `workspace list/start/profiles/trust`, `history`, `events`, `automation`, `mcp serve`), daemon supervisor `agentd` (`run`, `start`, `stop`, `status`), TUI đa năng (Dashboard, Inspector, Launcher, Virtual Terminal đa phiên), MCP server scoped qua stdio, bộ kiểm thử phục hồi lỗi và ma trận nghiệm thu V1/V2/V3. License MIT.
 
 
 ## Mục tiêu sản phẩm
@@ -69,25 +69,33 @@ Stage 00 ghi các contract và lựa chọn kỹ thuật dưới dạng đề xu
 | M3 — V2 control plane | 11–13 | Daemon, workspace dashboard, metrics và history |
 | M4 — V3 programmable platform | 14–15 | MCP, workspace profiles và automation opt-in |
 
-V1 có mốc nghiệm thu và phát hành riêng ở Stage 10. V2/V3 là các đợt mở rộng sau V1.
+V1 có mốc nghiệm thu và phát hành riêng ở Stage 10. V2/V3 là các đợt mở rộng sau V1. Cả 5 mốc M0–M4 hiện đã hoàn tất.
 
 Mỗi stage có checklist, dependency, đầu ra, tiêu chí hoàn thành, kiểm thử và hướng dẫn bàn giao. Kế hoạch cũng mô tả cách chia việc cho nhiều agent và tránh xung đột ở các file dùng chung.
 
 ## Bước triển khai tiếp theo
 
-Các Stage 11, 12 và 13 đã hoàn tất:
+Các Stage 11–13 thuộc M3 / V2 đã hoàn tất:
 - [Stage 11 — V2 daemon và client migration](docs/plan/implementation/11-v2-daemon-and-client-migration.md) (`DONE`): Tách biệt vòng đời session khỏi TUI qua daemon `agentd`.
 - [Stage 12 — V2 workspaces và observability](docs/plan/implementation/12-v2-workspaces-and-observability.md) (`DONE`): Gom nhóm workspace, thống kê tài nguyên (CPU ticks, RSS bytes) theo cây tiến trình.
 - [Stage 13 — V2 history và event persistence](docs/plan/implementation/13-v2-history-and-event-persistence.md) (`DONE`): Lưu trữ lịch sử session attempts và nhật ký sự kiện `events.jsonl` tăng đơn điệu.
 
-Bước tiếp theo thuộc Milestone M3:
-- [Stage 14 — V2 multi-client interactive collaboration](docs/plan/implementation/14-v2-multi-client-interactive-collaboration.md) (`PLANNED`): Tương tác đa client đồng thời trên cùng session.
+Các Stage 14–15 thuộc M4 / V3 đã hoàn tất:
+- [Stage 14 — V3 MCP control plane](docs/plan/implementation/14-v3-mcp-control-plane.md) (`DONE`): MCP server scoped qua stdio với policy read-only mặc định, mutation có allowlist và idempotency.
+- [Stage 15 — V3 profiles và automation](docs/plan/implementation/15-v3-profiles-and-automation.md) (`DONE`): Workspace profiles với topology launcher idempotent, trust boundary cho profile repo-local và automation opt-in trong daemon.
+
+Bước tiếp theo là roadmap hậu V3:
+- [Roadmap hậu V3 — Stage 16+](docs/plan/implementation/post-v3-roadmap.md) (`PLANNED`): re-verification tương thích provider thật, rà soát bảo mật/hardening, trưởng thành hóa quy trình phát hành, spike khả thi cross-platform và backlog UX từ dogfood — mỗi stage chỉ bắt đầu khi có evidence nền tương ứng.
 
 ## Tài liệu
 
 - [PRODUCT.md](PRODUCT.md): ý tưởng, phạm vi sản phẩm và đặc tả kỹ thuật.
 - [Hướng dẫn Lịch sử & Event Persistence](docs/history.md): truy vấn lịch sử attempts, journal sự kiện và cấu hình retention.
+- [Hướng dẫn MCP Control Plane](docs/mcp.md): kiến trúc MCP server, mô hình bảo mật/policy, danh sách tools và cấu hình client.
+- [Hướng dẫn Workspace Profiles](docs/profiles.md): định dạng profile, trust boundary cho profile repo-local và cách khởi chạy topology.
+- [Hướng dẫn Automation opt-in](docs/automation.md): trigger tường minh, dedupe/cooldown/loop-guard và điều khiển pause/resume trong daemon.
 - [Ma trận nghiệm thu V2](docs/testing/v2-acceptance.md): bằng chứng kiểm thử V2, benchmarks và kiểm tra hồi quy.
+- [Ma trận nghiệm thu V3](docs/testing/v3-acceptance.md): bằng chứng kiểm thử V3, kiểm tra bảo mật và hồi quy V1/V2.
 - [ADR 0005: History and Event Persistence Architecture](docs/architecture/adr/0005-history-and-event-persistence.md): quyết định kiến trúc lưu trữ JSONL vs SQLite.
 - [Hướng dẫn vận hành Daemon `agentd`](docs/daemon.md): kiến trúc, lifecycle, systemd unit và socket protocol của daemon.
 - [Hướng dẫn di chuyển sang V2](docs/migration-v2.md): các thay đổi tương thích ngược và nâng cấp từ V1.

@@ -17,24 +17,27 @@ Tài liệu hướng dẫn cài đặt, thiết lập biến môi trường, sao
 
 ### Cách 1: Tải bản phát hành chính thức (Khuyên dùng)
 
+Bản phát hành mới nhất hiện tại là **v3.0.0** (bao gồm V2 + V3); các bản trước đó là **v2.0.0** (V2 Control Plane) và **v1.0.0** (V1), đều có trên GitHub Releases.
+
 1. Tải gói phát hành phù hợp với kiến trúc máy của bạn từ GitHub Releases:
    ```bash
    # Cho kiến trúc Linux x86_64 (amd64)
-   curl -LO https://github.com/ryantr-statinops/agent-sessions-deck/releases/latest/download/asd_v1.0.0_linux_amd64.tar.gz
+   curl -LO https://github.com/ryantr-statinops/agent-sessions-deck/releases/latest/download/asd_v3.0.0_linux_amd64.tar.gz
    curl -LO https://github.com/ryantr-statinops/agent-sessions-deck/releases/latest/download/sha256sums.txt
    ```
 
 2. Kiểm tra tính toàn vẹn gói tin bằng SHA-256:
    ```bash
    sha256sum --ignore-missing -c sha256sums.txt
-   # Kết quả mong muốn: asd_v1.0.0_linux_amd64.tar.gz: OK
+   # Kết quả mong muốn: asd_v3.0.0_linux_amd64.tar.gz: OK
    ```
 
 3. Giải nén và đưa binary vào thư mục thực thi người dùng (`~/.local/bin`):
    ```bash
-   tar -xzf asd_v1.0.0_linux_amd64.tar.gz
+   tar -xzf asd_v3.0.0_linux_amd64.tar.gz
    mkdir -p ~/.local/bin
-   install -m 755 asd_v1.0.0_linux_amd64/asd ~/.local/bin/asd
+   install -m 755 asd_v3.0.0_linux_amd64/asd ~/.local/bin/asd
+   install -m 755 asd_v3.0.0_linux_amd64/agentd ~/.local/bin/agentd
    ```
 
 4. Đảm bảo `~/.local/bin` đã có trong biến môi trường `$PATH` của shell (thêm vào `~/.bashrc` hoặc `~/.zshrc` nếu chưa có):
