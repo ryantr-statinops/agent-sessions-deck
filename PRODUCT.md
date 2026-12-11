@@ -1818,6 +1818,8 @@ The important architectural boundary is:
 
 This keeps the product small enough to be useful while leaving room for a powerful developer infrastructure layer.
 
+The V1–V3 milestones described above have since shipped and been acceptance-verified (Stages 00–15). The sequenced next steps — real-provider compatibility re-verification, security/hardening review, distribution maturity, a cross-platform feasibility spike, and the dogfood UX backlog — are defined in the [post-V3 roadmap (Stage 16+)](docs/plan/implementation/post-v3-roadmap.md); no stage there is committed until its evidence gate is met.
+
 ---
 
 # 39. One-Sentence Definition

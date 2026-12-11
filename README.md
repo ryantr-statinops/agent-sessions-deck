@@ -17,11 +17,11 @@ Dự án đã hoàn tất toàn bộ 16 stage (Stage 00–15) trong roadmap hi�
 | Hạng mục | Trạng thái |
 |---|---|
 | Đặc tả sản phẩm | Đã hoàn thiện trong [PRODUCT.md](PRODUCT.md) |
-| Kế hoạch triển khai | Đã có 16 stage trong [docs/plan/implementation/](docs/plan/implementation/README.md); roadmap hậu V3 (Stage 16+) đang được định nghĩa |
+| Kế hoạch triển khai | Đã có 16 stage trong [docs/plan/implementation/](docs/plan/implementation/README.md); roadmap hậu V3 (Stage 16+) tại [post-v3-roadmap.md](docs/plan/implementation/post-v3-roadmap.md) |
 | Stage thực thi đã hoàn thành | 16/16; Stage 00–15 đều `DONE` |
 | Mốc đã hoàn tất | **M0, M1, M2 (V1 Release), M3 (V2 Control Plane), M4 (V3 Programmable Platform)** đã nghiệm thu đầy đủ |
 | Binary cung cấp | `asd` (CLI & TUI client) và `agentd` (background supervisor & PTY daemon) |
-| Stage tiếp theo | Roadmap hậu V3 (Stage 16+) |
+| Stage tiếp theo | [Roadmap hậu V3 — Stage 16+](docs/plan/implementation/post-v3-roadmap.md) (`PLANNED`) |
 | Mã nguồn, Go module, build và tests | Toàn bộ V1 runtime, V2 daemon, workspace grouping, process tree metrics, event journal, MCP control plane, workspace profiles và automation đạt 100% test pass |
 | Bản phát hành và tài liệu cài đặt | Đầy đủ bản đóng gói phát hành Linux amd64/arm64 và hướng dẫn tại [docs/installation.md](docs/installation.md) |
 
@@ -84,7 +84,8 @@ Các Stage 14–15 thuộc M4 / V3 đã hoàn tất:
 - [Stage 14 — V3 MCP control plane](docs/plan/implementation/14-v3-mcp-control-plane.md) (`DONE`): MCP server scoped qua stdio với policy read-only mặc định, mutation có allowlist và idempotency.
 - [Stage 15 — V3 profiles và automation](docs/plan/implementation/15-v3-profiles-and-automation.md) (`DONE`): Workspace profiles với topology launcher idempotent, trust boundary cho profile repo-local và automation opt-in trong daemon.
 
-Bước tiếp theo là roadmap hậu V3 (Stage 16+): đang được định nghĩa trong kế hoạch triển khai.
+Bước tiếp theo là roadmap hậu V3:
+- [Roadmap hậu V3 — Stage 16+](docs/plan/implementation/post-v3-roadmap.md) (`PLANNED`): re-verification tương thích provider thật, rà soát bảo mật/hardening, trưởng thành hóa quy trình phát hành, spike khả thi cross-platform và backlog UX từ dogfood — mỗi stage chỉ bắt đầu khi có evidence nền tương ứng.
 
 ## Tài liệu
 
